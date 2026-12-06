@@ -23,6 +23,8 @@ The scenes are composition and palette references. During asset production, prep
 
 ## Image prompts
 
+The runtime uses the revised ImageGen scenes as clean background plates. Their cat and duck were removed while the original objects and geometry were preserved. The two characters were redrawn as separate transparent sprites in the same gouache style. The production WebP files and feed previews are packaged under `public/duck-art/`.
+
 The revised references use the built-in ImageGen tool with the original scenes as edit sources.
 
 ### Kitchen
