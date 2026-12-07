@@ -1,50 +1,62 @@
-type Sound = 'hide' | 'search' | 'escaped' | 'caught';
+const files = {
+  meow: 'meow',
+  sniff: 'sniff',
+  escaped: 'victory',
+  caught: 'loss',
+} as const;
 
-const sounds: Record<Sound, { start: number; end: number; time: number; type: OscillatorType }> = {
-  hide: { start: 390, end: 195, time: 0.16, type: 'triangle' },
-  search: { start: 150, end: 92, time: 0.12, type: 'triangle' },
-  escaped: { start: 466, end: 698, time: 0.24, type: 'sine' },
-  caught: { start: 255, end: 86, time: 0.27, type: 'triangle' },
-};
+type Cue = keyof typeof files;
+
+async function loadClips(audio: AudioContext) {
+  const clips = new Map<Cue, AudioBuffer>();
+  await Promise.all((Object.keys(files) as Cue[]).map(async (cue) => {
+    const response = await fetch('/duck-sfx/' + files[cue] + '.mp3');
+    if (!response.ok) throw new Error('Could not load sound');
+    clips.set(cue, await audio.decodeAudioData(await response.arrayBuffer()));
+  }));
+  return clips;
+}
 
 export function createSound() {
   let audio: AudioContext | undefined;
+  let clips: Map<Cue, AudioBuffer> | undefined;
+  let active: AudioBufferSourceNode | undefined;
   let enabled = false;
 
-  function play(cue: Sound) {
-    if (!enabled || !audio || audio.state !== 'running') return;
-    try {
-      const sound = sounds[cue];
-      const wave = audio.createOscillator();
-      const volume = audio.createGain();
-      const now = audio.currentTime;
-
-      wave.type = sound.type;
-      wave.frequency.setValueAtTime(sound.start, now);
-      wave.frequency.exponentialRampToValueAtTime(sound.end, now + sound.time);
-      volume.gain.setValueAtTime(0.001, now);
-      volume.gain.linearRampToValueAtTime(0.13, now + 0.026);
-      volume.gain.exponentialRampToValueAtTime(0.001, now + sound.time);
-      wave.connect(volume).connect(audio.destination);
-      wave.start(now);
-      wave.stop(now + sound.time);
-    } catch {
-      enabled = false;
-    }
+  function stop() {
+    if (!active) return;
+    active.stop();
+    active = undefined;
   }
 
   return {
     async toggle() {
       if (enabled) {
         enabled = false;
+        stop();
         return false;
       }
       audio ??= new AudioContext();
       await audio.resume();
-      enabled = audio.state === 'running';
-      if (enabled) play('hide');
-      return enabled;
+      if (audio.state !== 'running') throw new Error('Sound could not start');
+      clips ??= await loadClips(audio);
+      enabled = true;
+      return true;
     },
-    play,
+    play(cue: Cue) {
+      if (!enabled || !audio || audio.state !== 'running') return;
+      const clip = clips?.get(cue);
+      if (!clip) return;
+      stop();
+      const source = audio.createBufferSource();
+      source.buffer = clip;
+      source.connect(audio.destination);
+      source.onended = () => {
+        source.disconnect();
+        if (active === source) active = undefined;
+      };
+      source.start();
+      active = source;
+    },
   };
 }

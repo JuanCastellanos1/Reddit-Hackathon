@@ -16,7 +16,7 @@ Let a new Reddit player understand where to tap instantly, hide with one tap, an
 
 Each object is a labeled native button with a visible keyboard focus state. Use a target of at least 44 by 44 CSS pixels at 360 pixels wide with eight nonoverlapping hit areas. Test that targets stay separate at 320 pixels and in landscape. Keep the markers visible without hover, distinguish them from the cat clue without relying on color, and give the animated outcome a reduced-motion equivalent.
 
-Use a short quack or squeak, a search rustle, and a reveal effect. The Sound control starts muted and unlocks Web Audio on a direct tap inside expanded mode. If playback is blocked or the device is muted, the visual sequence and outcome continue. [Web Audio guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices) · [Reddit iPhone audio report](https://www.reddit.com/r/Devvit/comments/1x2clkt/ios_reddit_app_audio_play_rejected_with/)
+Play one meow when the cat arrives and a double sniff at each spot it checks. Play an ascending jingle if the duck escapes and a descending phrase if the cat catches it. The Sound control starts muted and unlocks Web Audio on a direct tap inside expanded mode. Muting stops the current cue. A restored result stays silent until the player chooses to replay. If playback is blocked or the device is muted, the visual sequence and outcome continue. [Web Audio guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices) · [Reddit iPhone audio report](https://www.reddit.com/r/Devvit/comments/1x2clkt/ios_reddit_app_audio_play_rejected_with/)
 
 ## Tech stack and commands
 
@@ -34,7 +34,7 @@ npm run dev
 
 - `src/client/` contains the inline scene preview and expanded game entrypoint.
 - `src/client/round-presentation/` owns scene layout, hiding markers, interaction states, cat animation, and sound.
-- `src/client/assets/` holds the production art and small local audio files. Colocate `*.test.ts` with state and geometry modules.
+- `public/duck-art/` and `public/duck-sfx/` hold the production art and local audio clips. Colocate `*.test.ts` with state and geometry modules.
 
 Use one production marker component across scenes, meaningful object labels, and explicit state names for choose, reveal, and result.
 

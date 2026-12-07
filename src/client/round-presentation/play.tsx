@@ -12,7 +12,7 @@ export function Play({ view }: { view: RoundView }) {
   const [step, setStep] = useState<number | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [failure, setFailure] = useState('');
-  const [audio, setAudio] = useState<'off' | 'on' | 'unavailable'>('off');
+  const [audio, setAudio] = useState<'off' | 'loading' | 'on' | 'unavailable'>('off');
   const [sound] = useState(createSound);
   const [tally, setTally] = useState<Tally | null>(null);
   const [tallyError, setTallyError] = useState(false);
@@ -28,11 +28,13 @@ export function Play({ view }: { view: RoundView }) {
   useEffect(() => {
     if (!hide || step === null) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const delay = reducedMotion ? 125 : step < 0 ? 420 : 540;
+    const delay = step < 0
+      ? (audio === 'on' ? 780 : reducedMotion ? 125 : 420)
+      : (reducedMotion ? (audio === 'on' ? 330 : 125) : 540);
     const timer = window.setTimeout(() => {
       const next = step + 1;
       if (next < hide.checkedSpotIds.length) {
-        sound.play('search');
+        sound.play('sniff');
         setStep(next);
       } else {
         sound.play(hide.outcome);
@@ -40,7 +42,7 @@ export function Play({ view }: { view: RoundView }) {
       }
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [hide, step, sound]);
+  }, [audio, hide, step, sound]);
 
   useEffect(() => {
     if (!complete || guest) return;
@@ -73,7 +75,7 @@ export function Play({ view }: { view: RoundView }) {
       if (result.guest) saveGuestHide(guestKey, result.hide);
       setStep(-1);
       setHide(result.hide);
-      sound.play('hide');
+      sound.play('meow');
     } catch (error) {
       setFailure(error instanceof Error ? error.message : 'The connection dropped. Try again.');
       setActive(null);
@@ -83,6 +85,7 @@ export function Play({ view }: { view: RoundView }) {
   }
 
   async function toggleSound() {
+    if (audio !== 'on') setAudio('loading');
     try {
       setAudio(await sound.toggle() ? 'on' : 'off');
     } catch {
@@ -102,8 +105,8 @@ export function Play({ view }: { view: RoundView }) {
           <p className="edition">Day {round.number} <span>·</span> {round.scene.title}</p>
           <h1>Hide the Duck</h1>
         </div>
-        <button className="sound-button" type="button" aria-pressed={audio === 'on'} onClick={() => { void toggleSound(); }}>
-          Sound {audio === 'on' ? 'on' : 'off'}
+        <button className="sound-button" type="button" aria-pressed={audio === 'on'} disabled={audio === 'loading'} onClick={() => { void toggleSound(); }}>
+          {audio === 'loading' ? 'Loading sound…' : audio === 'on' ? 'Sound on' : 'Sound off'}
         </button>
       </header>
       {audio === 'unavailable' && <p className="muted-note" role="status">Sound is unavailable on this device.</p>}
@@ -146,7 +149,7 @@ export function Play({ view }: { view: RoundView }) {
           <button
             type="button"
             className="text-button"
-            onClick={() => { setStep(-1); sound.play('hide'); }}
+            onClick={() => { setStep(-1); sound.play('meow'); }}
           >
             Replay the search
           </button>
