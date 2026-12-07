@@ -4,6 +4,7 @@ const files = {
   escaped: 'victory',
   caught: 'loss',
 } as const;
+const preferenceKey = 'hide-the-duck:mute';
 
 type Cue = keyof typeof files;
 
@@ -19,9 +20,17 @@ async function loadClips(audio: AudioContext) {
 
 export function createSound() {
   let audio: AudioContext | undefined;
-  let clips: Map<Cue, AudioBuffer> | undefined;
+  let clips: Promise<Map<Cue, AudioBuffer>> | undefined;
+  let running: Promise<void> | undefined;
   let active: AudioBufferSourceNode | undefined;
-  let enabled = false;
+  let request = 0;
+  let enabled = true;
+
+  try {
+    enabled = window.localStorage.getItem(preferenceKey) !== 'true';
+  } catch {
+    // Embedded browsers can restrict storage.
+  }
 
   function stop() {
     if (!active) return;
@@ -29,24 +38,42 @@ export function createSound() {
     active = undefined;
   }
 
-  return {
-    async toggle() {
-      if (enabled) {
-        enabled = false;
-        stop();
-        return false;
-      }
+  function unlock() {
+    if (!enabled) return;
+    try {
       audio ??= new AudioContext();
-      await audio.resume();
-      if (audio.state !== 'running') throw new Error('Sound could not start');
-      clips ??= await loadClips(audio);
-      enabled = true;
-      return true;
+      if (audio.state !== 'running') running = audio.resume().catch(() => {});
+      clips ??= loadClips(audio).catch(() => {
+        clips = undefined;
+        return new Map<Cue, AudioBuffer>();
+      });
+    } catch {
+      // Audio is optional when a browser does not support Web Audio.
+    }
+  }
+
+  return {
+    isEnabled: () => enabled,
+    unlock,
+    toggle() {
+      enabled = !enabled;
+      request++;
+      if (enabled) unlock();
+      else stop();
+      try {
+        window.localStorage.setItem(preferenceKey, String(!enabled));
+      } catch {
+        // The current game can still be muted.
+      }
+      return enabled;
     },
-    play(cue: Cue) {
-      if (!enabled || !audio || audio.state !== 'running') return;
-      const clip = clips?.get(cue);
-      if (!clip) return;
+    async play(cue: Cue) {
+      if (!enabled || !audio || !clips) return;
+      const playing = ++request;
+      const requestedAt = performance.now();
+      const [sounds] = await Promise.all([clips, running]);
+      const clip = sounds.get(cue);
+      if (!clip || request !== playing || audio.state !== 'running' || performance.now() - requestedAt > 400) return;
       stop();
       const source = audio.createBufferSource();
       source.buffer = clip;

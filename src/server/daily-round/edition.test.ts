@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { scenes } from '../../shared/scene-catalog/catalog.ts';
-import { buildEdition, hideDuck, parseRoundId, utcRoundId } from './edition.ts';
+import { buildEdition, hideDuck, parseRoundId, shiftRoundId, utcRoundId } from './edition.ts';
 
 const start = '2026-12-06';
 
@@ -36,6 +36,20 @@ void test('rounds cycle through three scenes and four different routes per scene
     const editions = rounds.slice(0, 12).filter((round) => round.scene.id === scene.id);
     assert.equal(new Set(editions.map(({ search }) => [...search].sort().join(','))).size, 4);
     assert.deepEqual(new Set(editions.flatMap(({ search }) => search)), new Set(scene.spots.map(({ id }) => id)));
+  }
+});
+
+void test('daily editions keep rotating across years and change routes when a scene returns', () => {
+  let previous: ReturnType<typeof buildEdition> | undefined;
+  const lastSearch = new Map<string, string>();
+  for (let day = 0; day < 1100; day++) {
+    const edition = buildEdition(shiftRoundId(start, day), start);
+    const search = [...edition.search].sort().join(',');
+    assert.equal(edition.number, day + 1);
+    assert.notEqual(edition.scene.id, previous?.scene.id);
+    assert.notEqual(search, lastSearch.get(edition.scene.id));
+    lastSearch.set(edition.scene.id, search);
+    previous = edition;
   }
 });
 

@@ -8,7 +8,7 @@ Let a new Reddit player understand where to tap instantly, hide with one tap, an
 
 ## Player experience
 
-1. The inline post shows the day's scene preview and a Play button. Play opens the expanded experience straight into the illustrated scene.
+1. The inline post uses the entire Reddit frame for the game title, the day's framed illustration and characters, and a Play button. Play opens the expanded experience straight into the illustrated scene.
 2. **Every valid hiding spot has a visible hollow duck badge from the first interactive frame.** Put the same high-contrast badge on or immediately beside its corresponding object. Show the instruction **Tap a marked spot to hide**. The eight badges use the same size and appearance to signal eligibility.
 3. Place the separate cat clue near the cat and show it at the same time as the markers. The clue can accompany a head turn or a short line of text. A player can act immediately.
 4. A tap on an object or its badge commits that hide. The cat checks its route and the scene plays a short visual gag with a caption or speech bubble and an optional sound. After the reveal, show the player's result and the crowd map for an official hide.
@@ -16,7 +16,7 @@ Let a new Reddit player understand where to tap instantly, hide with one tap, an
 
 Each object is a labeled native button with a visible keyboard focus state. Use a target of at least 44 by 44 CSS pixels at 360 pixels wide with eight nonoverlapping hit areas. Test that targets stay separate at 320 pixels and in landscape. Keep the markers visible without hover, distinguish them from the cat clue without relying on color, and give the animated outcome a reduced-motion equivalent.
 
-Play one meow when the cat arrives and a double sniff at each spot it checks. Play an ascending jingle if the duck escapes and a descending phrase if the cat catches it. The Sound control starts muted and unlocks Web Audio on a direct tap inside expanded mode. Muting stops the current cue. A restored result stays silent until the player chooses to replay. If playback is blocked or the device is muted, the visual sequence and outcome continue. [Web Audio guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices) · [Reddit iPhone audio report](https://www.reddit.com/r/Devvit/comments/1x2clkt/ios_reddit_app_audio_play_rejected_with/)
+Play one meow when the cat arrives and a double sniff after it reaches each spot. Give each check a text caption, a highlighted target, and a one-second pause. Play an ascending jingle if the duck escapes and a descending phrase if the cat catches it. Sound is enabled by default and the first hide or replay gesture unlocks Web Audio. The Sound control is silent, muting stops the current cue, and the player's setting is remembered where local storage is available. A restored result stays silent until the player chooses to replay. If playback is blocked or the device is muted, the visual sequence and outcome continue. [Web Audio guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices) · [Reddit iPhone audio report](https://www.reddit.com/r/Devvit/comments/1x2clkt/ios_reddit_app_audio_play_rejected_with/)
 
 ## Tech stack and commands
 

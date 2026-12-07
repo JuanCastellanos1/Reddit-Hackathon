@@ -21,11 +21,14 @@ h1, h2 { font-family: Georgia, 'Times New Roman', serif; }
 h1, h2, p { margin: 0; }
 
 .game {
+  --masthead: #253731;
   position: relative;
   width: min(100% - 24px, 456px);
   margin: 0 auto;
   padding: 10px 0 max(20px, env(safe-area-inset-bottom));
 }
+.game[data-scene='laundromat'] { --masthead: #422e40; }
+.game[data-scene='campsite'] { --masthead: #25383e; }
 
 .game-header {
   display: flex;
@@ -33,11 +36,18 @@ h1, h2, p { margin: 0; }
   justify-content: space-between;
   column-gap: 10px;
   margin-bottom: 9px;
+  padding: 8px 11px 10px;
+  border-radius: 7px 7px 2px 2px;
+  border-bottom: 3px solid #edc66b;
+  background: var(--masthead);
+  color: #fff7df;
 }
 
-.edition { color: #704934; font-size: 0.78rem; font-weight: 720; }
+.edition { color: #ffdc74; font-size: 0.74rem; font-weight: 720; }
 .edition span { padding: 0 2px; }
 h1 { font-size: clamp(1.88rem, 7vw, 2.6rem); line-height: 0.98; }
+.game-header h1 { margin-top: 4px; font-size: clamp(1.42rem, 6.6vw, 2.45rem); letter-spacing: -0.045em; }
+.game-header h1 em { color: #ffdc74; }
 
 .sound-button, .text-button {
   min-height: 44px;
@@ -50,9 +60,15 @@ h1 { font-size: clamp(1.88rem, 7vw, 2.6rem); line-height: 0.98; }
   background: #fff8ec;
 }
 
-.sound-button { white-space: nowrap; }
-.sound-button[aria-pressed='true'] { background: #daecdc; }
-.muted-note { font-size: 0.75rem; margin-bottom: 4px; }
+.sound-button {
+  padding-inline: 7px;
+  border-color: #fff7df92;
+  background: transparent;
+  color: #fff7df;
+  white-space: nowrap;
+}
+.sound-button[aria-pressed='true'] { background: #fff7df; color: var(--masthead); }
+.sound-button:focus-visible { outline-color: #ffdc74; }
 
 .clue {
   min-height: 38px;
@@ -75,6 +91,16 @@ h1 { font-size: clamp(1.88rem, 7vw, 2.6rem); line-height: 0.98; }
   object-fit: contain;
   object-position: left center;
   flex-shrink: 0;
+}
+.search-count {
+  margin-left: auto;
+  padding: 3px 6px;
+  border: 1px solid #a77746;
+  border-radius: 3px;
+  background: #ffebac;
+  color: #4b3523;
+  font: 780 0.68rem system-ui, sans-serif;
+  white-space: nowrap;
 }
 
 .instructions {
@@ -175,7 +201,21 @@ h1 { font-size: clamp(1.88rem, 7vw, 2.6rem); line-height: 0.98; }
 
 .spot-button[data-selected='true'] .spot-badge,
 .spot-result[data-selected='true'] { background: var(--honey); border-color: #36291e; }
+.spot-button[data-searching='true'] { z-index: 5; }
 .spot-button[data-searching='true'] .spot-badge { background: #f8d2b8; outline: 2px dashed #33271f; outline-offset: 3px; }
+.spot-button[data-inspecting='true'] .spot-badge { outline: 3px solid #6a3428; }
+.spot-button[data-inspecting='true'] .spot-badge::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 2px solid #fff7df;
+  border-radius: 50%;
+  animation: sniff 500ms ease-out 2 both;
+}
+@keyframes sniff {
+  from { opacity: 1; transform: scale(0.85); }
+  to { opacity: 0; transform: scale(1.3); }
+}
 
 .spot-result {
   width: 29px;
@@ -197,7 +237,7 @@ h1 { font-size: clamp(1.88rem, 7vw, 2.6rem); line-height: 0.98; }
 .cat { width: 22%; max-width: 98px; }
 .duck { width: 10%; max-width: 49px; z-index: 4; transform: translate(-48%, -106%); }
 .duck-hidden { opacity: 0; }
-.cat.is-searching { z-index: 4; }
+.cat.is-searching { z-index: 4; transform: translate(-50%, -83%); }
 
 .popup {
   position: absolute;
@@ -245,35 +285,6 @@ h1 { font-size: clamp(1.88rem, 7vw, 2.6rem); line-height: 0.98; }
 .count-list li[data-selected='true'] { background: var(--honey); }
 .text-button { margin-top: 4px; }
 
-.preview {
-  position: relative;
-  min-height: 216px;
-  height: 100dvh;
-  max-height: 445px;
-  overflow: hidden;
-  isolation: isolate;
-  background: #f2d9a5;
-  touch-action: pan-y;
-}
-.preview-plate {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 48%;
-  z-index: -1;
-}
-.preview-card {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  padding: 10px 13px;
-  border-radius: 8px;
-  box-shadow: 0 1px 6px #32221545;
-  background: var(--paper);
-}
-.preview-card h1 { margin: 3px 0 9px; font-size: clamp(1.65rem, 5vw, 2.35rem); }
 .primary {
   min-height: 44px;
   min-width: 96px;

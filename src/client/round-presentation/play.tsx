@@ -5,44 +5,48 @@ import { Board } from './board.tsx';
 import { readGuestHide, request, saveGuestHide } from './client.ts';
 import { createSound } from './sound.ts';
 
+type SearchBeat = { phase: 'arrival' } | { phase: 'approach' | 'inspect'; index: number };
+
 export function Play({ view }: { view: RoundView }) {
   const { round, guest } = view;
   const guestKey = 'hide-the-duck:guest:' + round.id;
   const [hide, setHide] = useState(() => view.hide ?? (guest ? readGuestHide(guestKey) : null));
-  const [step, setStep] = useState<number | null>(null);
+  const [beat, setBeat] = useState<SearchBeat | null>(null);
   const [active, setActive] = useState<string | null>(null);
   const [failure, setFailure] = useState('');
-  const [audio, setAudio] = useState<'off' | 'loading' | 'on' | 'unavailable'>('off');
   const [sound] = useState(createSound);
+  const [audioEnabled, setAudioEnabled] = useState(sound.isEnabled);
   const [tally, setTally] = useState<Tally | null>(null);
   const [tallyError, setTallyError] = useState(false);
   const [tallyRevision, setTallyRevision] = useState(0);
   const pending = useRef(false);
   const resultTitle = useRef<HTMLHeadingElement>(null);
-  const complete = hide !== null && step === null;
+  const complete = hide !== null && beat === null;
   const chosen = round.scene.spots.find(({ id }) => id === hide?.spotId);
-  const currentSearch = typeof step === 'number' && step >= 0
-    ? round.scene.spots.find(({ id }) => id === hide?.checkedSpotIds[step])
-    : undefined;
+  const searchIndex = beat && beat.phase !== 'arrival' ? beat.index : null;
+  const searchId = searchIndex === null ? undefined : hide?.checkedSpotIds[searchIndex];
+  const currentSearch = round.scene.spots.find(({ id }) => id === searchId);
+  const inspecting = beat?.phase === 'inspect';
 
   useEffect(() => {
-    if (!hide || step === null) return;
+    if (!hide || !beat) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const delay = step < 0
-      ? (audio === 'on' ? 780 : reducedMotion ? 125 : 420)
-      : (reducedMotion ? (audio === 'on' ? 330 : 125) : 540);
+    const durations = { arrival: 1400, approach: reducedMotion ? 260 : 500, inspect: 1000 };
     const timer = window.setTimeout(() => {
-      const next = step + 1;
-      if (next < hide.checkedSpotIds.length) {
-        sound.play('sniff');
-        setStep(next);
+      if (beat.phase === 'arrival') {
+        setBeat({ phase: 'approach', index: 0 });
+      } else if (beat.phase === 'approach') {
+        void sound.play('sniff');
+        setBeat({ phase: 'inspect', index: beat.index });
+      } else if (beat.index + 1 < hide.checkedSpotIds.length) {
+        setBeat({ phase: 'approach', index: beat.index + 1 });
       } else {
-        sound.play(hide.outcome);
-        setStep(null);
+        void sound.play(hide.outcome);
+        setBeat(null);
       }
-    }, delay);
+    }, durations[beat.phase]);
     return () => window.clearTimeout(timer);
-  }, [audio, hide, step, sound]);
+  }, [hide, beat, sound]);
 
   useEffect(() => {
     if (!complete || guest) return;
@@ -63,6 +67,7 @@ export function Play({ view }: { view: RoundView }) {
 
   async function chooseSpot(spotId: string) {
     if (pending.current || hide) return;
+    sound.unlock();
     pending.current = true;
     setActive(spotId);
     setFailure('');
@@ -73,9 +78,8 @@ export function Play({ view }: { view: RoundView }) {
         body: JSON.stringify({ spotId }),
       });
       if (result.guest) saveGuestHide(guestKey, result.hide);
-      setStep(-1);
       setHide(result.hide);
-      sound.play('meow');
+      startSearch();
     } catch (error) {
       setFailure(error instanceof Error ? error.message : 'The connection dropped. Try again.');
       setActive(null);
@@ -84,42 +88,40 @@ export function Play({ view }: { view: RoundView }) {
     }
   }
 
-  async function toggleSound() {
-    if (audio !== 'on') setAudio('loading');
-    try {
-      setAudio(await sound.toggle() ? 'on' : 'off');
-    } catch {
-      setAudio('unavailable');
-    }
+  function startSearch() {
+    setBeat({ phase: 'arrival' });
+    void sound.play('meow');
   }
 
   const clue = complete ? (hide.outcome === 'caught' ? round.scene.caughtLine : round.scene.retreatLine)
-    : currentSearch ? 'The cat checks the ' + currentSearch.label.toLowerCase() + '…'
+    : currentSearch ? (inspecting ? 'Sniffing the ' : 'Heading to the ') + currentSearch.label.toLowerCase() + '…'
       : hide ? 'Here comes the cat…' : round.clue;
   const count = tally?.spots.find(({ spotId }) => spotId === hide?.spotId)?.count ?? 0;
 
   return (
-    <article className="game">
+    <article className="game" data-scene={round.scene.id}>
       <header className="game-header">
         <div>
           <p className="edition">Day {round.number} <span>·</span> {round.scene.title}</p>
-          <h1>Hide the Duck</h1>
+          <h1>Hide the <em>Duck</em></h1>
         </div>
-        <button className="sound-button" type="button" aria-pressed={audio === 'on'} disabled={audio === 'loading'} onClick={() => { void toggleSound(); }}>
-          {audio === 'loading' ? 'Loading sound…' : audio === 'on' ? 'Sound on' : 'Sound off'}
+        <button className="sound-button" type="button" aria-pressed={audioEnabled} onClick={() => setAudioEnabled(sound.toggle())}>
+          Sound {audioEnabled ? 'on' : 'off'}
         </button>
       </header>
-      {audio === 'unavailable' && <p className="muted-note" role="status">Sound is unavailable on this device.</p>}
       <div className="clue" role="status">
         <img src="/duck-art/cat-r1.webp" alt="" />
         <p>{clue}</p>
+        {searchIndex !== null && <span className="search-count">Spot {searchIndex + 1} of 2</span>}
       </div>
       {!complete && <p className="instructions">{hide ? 'Keep very, very quiet.' : 'Tap a marked spot to hide.'}</p>}
       <Board
         scene={round.scene}
         active={active}
         result={hide}
-        step={step}
+        complete={complete}
+        searchId={searchId}
+        inspecting={inspecting}
         tally={tally}
         busy={active !== null && hide === null}
         onHide={(spotId) => { void chooseSpot(spotId); }}
@@ -149,7 +151,7 @@ export function Play({ view }: { view: RoundView }) {
           <button
             type="button"
             className="text-button"
-            onClick={() => { setStep(-1); sound.play('meow'); }}
+            onClick={() => { sound.unlock(); startSearch(); }}
           >
             Replay the search
           </button>

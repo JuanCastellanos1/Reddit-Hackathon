@@ -7,7 +7,9 @@ type BoardProps = {
   scene: Scene;
   active: string | null;
   result: HideResult | null;
-  step: number | null;
+  complete: boolean;
+  searchId: string | undefined;
+  inspecting: boolean;
   tally: Tally | null;
   busy: boolean;
   onHide: (spotId: string) => void;
@@ -17,10 +19,8 @@ function position(spot?: Spot): CSSProperties {
   return { left: String((spot?.x ?? 0.87) * 100) + '%', top: String((spot?.y ?? 0.91) * 100) + '%' };
 }
 
-export function Board({ scene, active, result, step, tally, busy, onHide }: BoardProps) {
-  const complete = result !== null && step === null;
+export function Board({ scene, active, result, complete, searchId, inspecting, tally, busy, onHide }: BoardProps) {
   const chosen = scene.spots.find(({ id }) => id === (result?.spotId ?? active));
-  const searchId = step !== null && step >= 0 ? result?.checkedSpotIds[step] : undefined;
   const searched = scene.spots.find(({ id }) => id === searchId);
   const largest = Math.max(0, ...(tally?.spots.map(({ count }) => count) ?? []));
   const gag = result?.outcome === 'caught' ? scene.caughtLine : scene.retreatLine;
@@ -57,6 +57,7 @@ export function Board({ scene, active, result, step, tally, busy, onHide }: Boar
             style={position(spot)}
             data-selected={selected}
             data-searching={spot.id === searchId}
+            data-inspecting={inspecting && spot.id === searchId}
             disabled={busy || result !== null}
             onClick={() => onHide(spot.id)}
           >
@@ -67,7 +68,7 @@ export function Board({ scene, active, result, step, tally, busy, onHide }: Boar
       <img
         className={'cat sprite' + (searched ? ' is-searching' : '')}
         src="/duck-art/cat-r1.webp"
-        style={position(searched ?? (complete && result.outcome === 'caught' ? chosen : undefined))}
+        style={position(searched ?? (complete && result?.outcome === 'caught' ? chosen : undefined))}
         alt=""
       />
       <img

@@ -20,7 +20,7 @@ A daily Reddit Interactive Post opens one illustrated scene. Read the cat’s cl
 
 ### How we built it
 
-Hide the Duck uses Devvit Web, React, TypeScript, Hono, and Redis. Each post pins its own date, scene, and search route. The player’s first hide is recorded once, and the game restores it on reload. The Devvit Scheduler creates new editions. We used ImageGen for the gouache scene references and production artwork, with separate animated duck and cat sprites. Turn on sound to hear a real cat meow, a double sniff at each spot it searches, and a different jingle for each outcome.
+Hide the Duck uses Devvit Web, React, TypeScript, Hono, and Redis. Each post pins its own date, scene, and search route. The player’s first hide is recorded once, and the game restores it on reload. The Devvit Scheduler creates a new edition every day. We used ImageGen for the gouache scene references and production artwork, with separate animated duck and cat sprites. Sound is on by default, with a recorded meow, a double sniff at each stop, and different jingles for the two outcomes.
 
 ### What we verified
 
