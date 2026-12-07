@@ -1,58 +1,52 @@
 .preview {
-  --cover-ink: #fff7df;
-  --cover-accent: #ffdc74;
-  --cover-bg: #253731;
-  height: 100dvh;
-  min-height: 275px;
+  --scene-accent: #ffcf4d;
   display: grid;
-  grid-template: 'copy art' minmax(0, 1fr) 'play art' minmax(56px, 0.62fr) / minmax(0, 4fr) minmax(0, 5fr);
-  padding: clamp(12px, 3.2vw, 33px);
-  column-gap: clamp(14px, 3.5vw, 42px);
-  background: var(--cover-bg);
-  color: var(--cover-ink);
+  align-items: stretch;
+  height: 100dvh;
+  min-height: 260px;
+  padding: clamp(8px, 2.5vw, 24px);
+  background-color: var(--paper);
+  background-image: radial-gradient(#1a3e3d29 1px, transparent 1px);
+  background-size: 12px 12px;
   touch-action: pan-y;
 }
 
-.preview[data-scene='laundromat'] { --cover-bg: #422e40; }
-.preview[data-scene='campsite'] { --cover-bg: #25383e; }
+.preview[data-scene='laundromat'] { --scene-accent: #f7c8cf; }
+.preview[data-scene='campsite'] { --scene-accent: #d9e6a6; }
 
-.preview-copy { grid-area: copy; align-self: end; padding-bottom: clamp(10px, 3vh, 24px); }
-.preview-scene {
-  display: inline-block;
-  padding-bottom: 6px;
-  border-bottom: 2px solid var(--cover-accent);
-  color: var(--cover-accent);
-  font-size: clamp(0.7rem, 1.5vw, 0.94rem);
-  font-weight: 780;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+.play-ticket {
+  display: grid;
+  grid-template-rows: auto minmax(100px, 1fr) auto;
+  width: min(100%, 860px);
+  margin: auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 3px 4px 0 var(--ink);
 }
-.preview-copy h1 {
-  margin: clamp(10px, 3vh, 24px) 0;
-  font-size: clamp(2.6rem, min(8vw, 16vh), 5.4rem);
-  line-height: 0.9;
-  letter-spacing: -0.065em;
+
+.preview-heading, .preview-action {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 18px);
+  padding: clamp(8px, 1.5vw, 13px) clamp(12px, 2.4vw, 24px);
 }
-.preview-copy h1 em {
-  display: block;
-  color: var(--cover-accent);
-  font-weight: inherit;
-}
-.preview-instructions {
-  max-width: 24ch;
-  font-size: clamp(0.83rem, 1.9vw, 1.1rem);
-  line-height: 1.45;
+.preview-heading { border-bottom: 2px solid var(--ink); }
+.preview-heading h1 {
+  font-size: clamp(2.05rem, 6vw, 3.6rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.063em;
 }
 
 .preview-art {
-  grid-area: art;
   position: relative;
-  min-height: 0;
-  overflow: hidden;
   isolation: isolate;
-  border: 2px solid #f8eac1;
-  border-radius: 36% 36% 5px 5px / 17% 17% 5px 5px;
-  background: #c8a880;
+  overflow: hidden;
+  background: var(--scene-accent);
 }
 .preview-plate, .preview-cat, .preview-duck { display: block; position: absolute; }
 .preview-plate {
@@ -60,49 +54,65 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 55%;
+  object-position: 50% 57%;
 }
+.preview[data-scene='laundromat'] .preview-plate { object-position: 50% 59%; }
 .preview-cat, .preview-duck {
   height: auto;
-  filter: drop-shadow(1px 4px 3px #25150f60);
+  filter: drop-shadow(0 4px 3px #24140f60);
 }
-.preview-cat { right: 2%; bottom: 2%; width: min(31%, 200px); }
-.preview-duck { left: 8%; bottom: 5%; width: min(16%, 104px); transform: rotate(-9deg); }
+.preview-cat { right: 5%; bottom: 2%; width: clamp(68px, 17%, 165px); }
+.preview-duck { left: 15%; bottom: 5%; width: clamp(40px, 8%, 76px); transform: rotate(-7deg); }
+.preview-scene {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 6px 12px;
+  border: solid var(--ink);
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 12px;
+  background: var(--scene-accent);
+  font: 800 clamp(0.8rem, 2vw, 1.05rem)/1.15 var(--display);
+}
 
+.preview-action {
+  justify-content: space-between;
+  border-top: 2px solid var(--ink);
+}
+.preview-action p {
+  max-width: 28ch;
+  font-size: clamp(0.76rem, 2.35vw, 1rem);
+  font-weight: 650;
+  line-height: 1.35;
+}
 .preview-play {
-  grid-area: play;
-  justify-self: start;
-  align-self: start;
+  min-width: clamp(102px, 27vw, 212px);
   min-height: 48px;
-  min-width: min(100%, 188px);
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 22px;
-  padding: 7px 14px;
-  border: 2px solid #2c2318;
-  border-radius: 3px;
-  background: var(--cover-accent);
-  box-shadow: 0 3px #181a16;
-  color: #2c2318;
-  font-weight: 800;
+  gap: 12px;
+  padding: 6px clamp(9px, 2.3vw, 17px);
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: var(--yellow);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font: 800 clamp(1.16rem, 3vw, 1.45rem)/1 var(--display);
 }
-.preview-play:hover { background: #fff0aa; }
-.preview-play:focus-visible { outline-color: #fff7df; }
-.preview-play span { font-size: 1.35em; line-height: 1; }
+.preview-play:hover { background: #ffdd74; }
+.preview-play:active { box-shadow: none; transform: translate(2px, 2px); }
+.preview-play span { font: 700 1.2em/1 system-ui, sans-serif; }
 
-@media (max-width: 520px) {
-  .preview {
-    min-height: 310px;
-    grid-template: 'copy' auto 'art' minmax(132px, 1fr) 'play' auto / minmax(0, 1fr);
-    row-gap: 9px;
-  }
-  .preview-copy { padding: 2px 3px 0; }
-  .preview-copy h1 { font-size: clamp(2.15rem, 9vw, 3.3rem); margin: 8px 0; }
-  .preview-copy h1 em { display: inline; }
-  .preview-instructions { max-width: none; }
-  .preview-art { border-radius: 24px 24px 4px 4px; }
-  .preview-cat { max-width: 125px; }
-  .preview-duck { max-width: 66px; }
-  .preview-play { justify-self: stretch; }
+@media (max-width: 460px) {
+  .play-ticket { border-radius: 9px; box-shadow: 2px 3px 0 var(--ink); }
+  .preview-heading h1 { font-size: clamp(1.68rem, 7vw, 2.15rem); }
+  .preview-cat { right: 4%; }
+  .preview-duck { left: 11%; }
+}
+
+@media (min-width: 620px) {
+  .preview .preview-plate { object-position: 50% 83%; }
+  .preview[data-scene='laundromat'] .preview-plate { object-position: 50% 86%; }
+  .preview-duck { bottom: 0; transform: translateY(13%) rotate(-7deg); }
 }
